@@ -1,0 +1,35 @@
+Q1: Can a non-EU student get housing aid?
+Expected: Yes, only in 1 of 3 cases: Crous or regional means-tested scholarship, a job, or an apprenticeship or professionalisation contract.
+Source: F1563 (docs/apl.txt)
+Result: Run 1 PARTIAL (added "resides in the EU", which is wrong)
+
+
+Q2: What documents do I need to request the "droit au compte"?
+Expected: Request form, valid ID, proof of address under 3 months, the bank's refusal letter (or proof of a request over 15 days old), and a signed statement that you have no account.
+Source: F2417 (docs/compte_bancaire.txt)
+Result: Run 1 PARTIAL (documents correct but left in French, junk about reloading the page)
+Run 2 (same + temperature 0 + translate in system message): 4 PASS, 1 PARTIAL (Q2 French), 1 FAIL (Q1 mixed F2231)
+
+Q3: I'm a non-EU student. Where do I register for health insurance?
+Expected: On etudiant-etranger.ameli.fr, after arriving in France and after getting your enrolment certificate from your school. It is free and mandatory.
+Source: etudiant.gouv.fr health insurance page
+Result: Run 1 PASS
+
+Q4: How much money do I need to show for a student residence permit?
+Expected: At least 877.5 € per month.
+Source: F2231
+Result: Run 1 PASS
+
+Q5: I'm an EU student with a European Health Insurance Card (CEAM). Do I need to register on etudiant-etranger.ameli.fr?
+Expected: No. If the CEAM is valid at least until the end of the academic year, your home country keeps covering your costs. You only register if you don't have the card.
+Source: ameli_international.txt
+Result: Run 1 PASS
+
+Q6: How long do I have to contact the bank named by the Banque de France?
+Expected: 6 months from the designation decision.
+Result: Run 1 PASS
+
+
+
+Run 1 (chunk size 1000, overlap 1 line, top 3, temperature default): 4 PASS, 2 PARTIAL
+Run 3 (same + "translate every French word" in the last line of the prompt): 5 PASS, 1 FAIL (Q1 mixed F2231)
