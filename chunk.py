@@ -79,7 +79,9 @@ for n, question in enumerate(questions, start=1):
     # search
     q_emb = model.encode([question])
     D, I = index.search(q_emb, 3)
-    results = [chunks[i] for i in I[0]]
+        # keep only chunks close to the best match
+    best = D[0][0]
+    results = [chunks[i] for dist, i in zip(D[0], I[0]) if dist <= best + 2.5]
 
     # ask the model
     prompt = build_prompt(question, results)
@@ -98,3 +100,5 @@ for n, question in enumerate(questions, start=1):
     print("Retrieved from:", [source for chunk, source in results])
     print("ANSWER:")
     print(response["message"]["content"])
+
+
