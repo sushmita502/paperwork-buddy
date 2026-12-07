@@ -12,6 +12,19 @@ Everything runs locally: no paid API, no data sent anywhere.
 4. **Answer**: Llama 3.2 (through Ollama, temperature 0) answers in English using only the retrieved text, translates French terms, and ends with the source link. If the documents don't cover the question, it says it doesn't know.
 5. **API** (`api.py`): a FastAPI `/ask` endpoint with Pydantic models. Empty questions return 400.
 
+## Database (PostgreSQL)
+
+Every question is saved with its answer, sources and response time.
+
+Setup on Mac:
+brew install postgresql@16
+brew services start postgresql@16
+createdb paperwork
+psql paperwork -f schema.sql
+
+See the latest questions:
+psql paperwork -c "SELECT id, question, response_ms, created_at FROM queries ORDER BY id DESC LIMIT 10;"
+
 ## Evaluation
 
 I wrote 6 test questions with answers checked by hand against the source pages (`eval.txt`), and ran them after every change.
