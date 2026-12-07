@@ -16,14 +16,20 @@ Everything runs locally: no paid API, no data sent anywhere.
 
 Every question is saved with its answer, sources and response time.
 
-Setup on Mac:
+**Setup on Mac:**
+
+```bash
 brew install postgresql@16
 brew services start postgresql@16
 createdb paperwork
 psql paperwork -f schema.sql
+```
 
-See the latest questions:
+**See the latest questions:**
+
+```bash
 psql paperwork -c "SELECT id, question, response_ms, created_at FROM queries ORDER BY id DESC LIMIT 10;"
+```
 
 ## Evaluation
 
