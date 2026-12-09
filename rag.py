@@ -2,10 +2,19 @@ import os
 import faiss
 import ollama
 from sentence_transformers import SentenceTransformer
+import re
+from rank_bm25 import BM25Okapi
 
 CHUNK_SIZE = 1000
 CUTOFF = 2.5
 TOP_K = 3
+
+STOPWORDS = {"can", "the", "and", "for", "get", "how", "what", "who",
+             "does", "do", "is", "are", "my", "non", "with", "from"}
+
+def tokenize(text):
+    return [w for w in re.findall(r"\w+", text.lower())
+            if len(w) > 2 and w not in STOPWORDS]
 
 # ---------- 1. Load and chunk the documents ----------
 def load_chunks(folder="docs"):
@@ -45,14 +54,35 @@ embeddings = model.encode([c[0] for c in chunks])
 index = faiss.IndexFlatL2(embeddings.shape[1])
 index.add(embeddings)
 
+bm25 = BM25Okapi([tokenize(c[0]) for c in chunks])
+
+
+def hybrid_search(question, k=TOP_K, pool=10):
+    q_emb = model.encode([question])
+    D, I = index.search(q_emb, pool)
+    vec_rank = list(I[0])
+
+    scores = bm25.get_scores(tokenize(question))
+    bm25_rank = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)[:pool]
+    bm25_rank = [i for i in bm25_rank if scores[i] > 0]
+    rrf = {}
+    for rank, i in enumerate(vec_rank):
+        rrf[i] = rrf.get(i, 0) + 1 / (60 + rank)
+    for rank, i in enumerate(bm25_rank):
+        rrf[i] = rrf.get(i, 0) + 1 / (60 + rank)
+
+    return sorted(rrf, key=rrf.get, reverse=True)[:k]
 # ---------- 4. The main function ----------
 def ask(question):
     q_emb = model.encode([question])
-    D, I = index.search(q_emb, TOP_K)
-
-    best = D[0][0]
+    #D, I = index.search(q_emb, TOP_K)
+    top_ids = hybrid_search(question)
+    # squared distance, same as FAISS IndexFlatL2
+    dists = [((embeddings[i] - q_emb[0]) ** 2).sum() for i in top_ids]
+    best = min(dists)
+    #best = D[0][0]
     results = []
-    for dist, i in zip(D[0], I[0]):
+    for dist, i in zip(dists,top_ids):
         if dist <= best + CUTOFF:
             results.append(chunks[i])
 
