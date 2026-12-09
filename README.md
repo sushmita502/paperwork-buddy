@@ -86,14 +86,6 @@ docker run --rm -p 8000:8000 \
   paperwork-buddy
 ```
 
-## Query logging
-
-Every call to `/ask` is saved in PostgreSQL (table `queries`): the question, answer, sources and response time in ms. Create the table with:
-
-```bash
-psql paperwork -f schema.sql
-```
-
 ## Next steps
 
 * Hybrid search (BM25 + embeddings): for one question the right page is only ranked 2nd
