@@ -1,6 +1,6 @@
 import psycopg
-DB_URL= "dbname=paperwork"
-
+import os
+DB_URL = os.getenv("DATABASE_URL", "dbname=paperwork")
 def log_query(question,answer, sources,response_ms):
     with psycopg.connect(DB_URL) as conn:
         conn.execute(
@@ -9,3 +9,8 @@ def log_query(question,answer, sources,response_ms):
             (question,answer, sources,response_ms),
             
         )
+
+
+
+        
+        

@@ -74,10 +74,28 @@ Open http://127.0.0.1:8000/docs and try `POST /ask` with:
 {"question": "Can a non-EU student get housing aid?"}
 ```
 
+## Run with Docker
+
+Ollama and PostgreSQL run on your machine. The app runs in a container.
+
+```bash
+docker build -t paperwork-buddy .
+docker run --rm -p 8000:8000 \
+  -e OLLAMA_HOST=http://host.docker.internal:11434 \
+  -e DATABASE_URL="host=host.docker.internal dbname=paperwork user=YOUR_USER" \
+  paperwork-buddy
+```
+
+## Query logging
+
+Every call to `/ask` is saved in PostgreSQL (table `queries`): the question, answer, sources and response time in ms. Create the table with:
+
+```bash
+psql paperwork -f schema.sql
+```
+
 ## Next steps
 
-* Log questions and answers in PostgreSQL
-* Docker setup
 * Hybrid search (BM25 + embeddings): for one question the right page is only ranked 2nd
 * Bigger test set
 
